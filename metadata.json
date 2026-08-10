@@ -1,0 +1,6 @@
+{
+  "name": "SignBridge AI",
+  "description": "AI Classroom Assistant for Inclusive Education with live transcription, gesture recognition, and classroom session management.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

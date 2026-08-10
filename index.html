@@ -1,0 +1,1930 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SignBridge AI | AI Classroom Assistant</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+      crossorigin="anonymous"
+    ></script>
+    <script
+      src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"
+      crossorigin="anonymous"
+    ></script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "sans-serif"],
+            },
+            colors: {
+              primary: "#2563EB",
+              primaryHover: "#1D4ED8",
+              accent: "#22C55E",
+              bgBase: "#F8FAFC",
+              darkBase: "#020617",
+              darkSurface: "#0F172A",
+              darkBorder: "#1E293B",
+            },
+            boxShadow: {
+              premium: "0 4px 20px -2px rgba(0, 0, 0, 0.05)",
+              "premium-dark": "0 4px 20px -2px rgba(0, 0, 0, 0.5)",
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/responsive.css" />
+    <link rel="stylesheet" href="css/print.css" media="print" />
+  </head>
+  <body
+    class="bg-bgBase dark:bg-darkBase text-gray-900 dark:text-gray-100 transition-colors duration-300 selection:bg-primary/20 selection:text-primary"
+  >
+    <div
+      id="toast-container"
+      class="fixed bottom-5 left-1/2 transform -translate-x-1/2 z-[9999] flex flex-col gap-2 pointer-events-none"
+    ></div>
+
+    <nav
+      class="fixed top-0 w-full bg-white/80 dark:bg-darkBase/80 backdrop-blur-md border-b border-gray-100 dark:border-darkBorder z-50 transition-colors duration-300"
+    >
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+          <a href="#home" class="flex items-center gap-2 cursor-pointer group">
+            <div
+              class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center text-white group-hover:bg-primaryHover transition-colors"
+            >
+              <svg
+                class="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                />
+                <path d="M12 16v-5" />
+                <path d="M9 16v-3" />
+                <path d="M15 16v-4" />
+                <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+                <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+                <circle cx="15" cy="9" r="1.5" fill="currentColor" />
+              </svg>
+            </div>
+            <span
+              class="font-bold text-xl tracking-tight text-gray-900 dark:text-white"
+              >SignBridge<span class="text-primary">.ai</span></span
+            >
+          </a>
+
+          <div class="hidden md:flex items-center space-x-8">
+            <div id="desktop-nav-links" class="flex items-center space-x-8">
+              <a
+                href="#home"
+                class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors"
+                >Home</a
+              >
+              <a
+                href="#features"
+                class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors"
+                >Features</a
+              >
+              <a
+                href="#how-it-works"
+                class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors"
+                >How It Works</a
+              >
+              <a
+                href="#about"
+                class="text-sm font-medium text-gray-600 dark:text-gray-300 hover:text-primary dark:hover:text-primary transition-colors"
+                >About</a
+              >
+            </div>
+
+            <div
+              class="flex items-center gap-4 border-l border-gray-200 dark:border-darkBorder pl-6"
+            >
+              <button
+                id="theme-toggle"
+                class="p-2 rounded-full text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-darkSurface transition-colors focus:outline-none"
+              >
+                <i id="theme-icon-moon" data-lucide="moon" class="w-5 h-5"></i>
+                <i
+                  id="theme-icon-sun"
+                  data-lucide="sun"
+                  class="w-5 h-5 hidden"
+                ></i>
+              </button>
+
+              <button
+                onclick="openClassroomModal()"
+                class="ripple-btn bg-primary hover:bg-primaryHover text-white px-5 py-2 rounded-full text-sm font-medium transition-colors shadow-sm inline-flex items-center gap-2 cursor-pointer"
+              >
+                Try Demo
+              </button>
+            </div>
+          </div>
+
+          <div class="md:hidden flex items-center gap-4">
+            <button
+              id="mobile-theme-toggle"
+              class="p-2 text-gray-500 dark:text-gray-400 focus:outline-none"
+            >
+              <i
+                id="mobile-theme-icon-moon"
+                data-lucide="moon"
+                class="w-5 h-5"
+              ></i>
+              <i
+                id="mobile-theme-icon-sun"
+                data-lucide="sun"
+                class="w-5 h-5 hidden"
+              ></i>
+            </button>
+            <button
+              id="mobile-menu-btn"
+              class="text-gray-600 dark:text-gray-300 focus:outline-none p-2"
+            >
+              <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="mobile-menu"
+        class="hidden md:hidden bg-white dark:bg-darkSurface border-b border-gray-100 dark:border-darkBorder absolute w-full shadow-lg"
+      >
+        <div class="px-4 pt-2 pb-6 flex flex-col">
+          <div id="mobile-nav-links" class="space-y-2 flex flex-col">
+            <a
+              href="#home"
+              class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-darkBase"
+              >Home</a
+            >
+            <a
+              href="#features"
+              class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-darkBase"
+              >Features</a
+            >
+            <a
+              href="#how-it-works"
+              class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-darkBase"
+              >How It Works</a
+            >
+            <a
+              href="#about"
+              class="mobile-link block px-3 py-2 rounded-md text-base font-medium text-gray-700 dark:text-gray-300 hover:text-primary dark:hover:text-primary hover:bg-gray-50 dark:hover:bg-darkBase"
+              >About</a
+            >
+          </div>
+          <button
+            onclick="
+              openClassroomModal();
+              document.getElementById('mobile-menu').classList.add('hidden');
+            "
+            class="mobile-link ripple-btn w-full mt-4 bg-primary text-white px-5 py-3 rounded-xl text-sm font-medium text-center"
+          >
+            Try Demo
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <div
+      id="classroom-modal-overlay"
+      class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-[90] flex items-center justify-center p-4 sm:p-6 opacity-0 pointer-events-none transition-opacity duration-300"
+    >
+      <div
+        class="bg-white dark:bg-darkSurface rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-gray-100 dark:border-darkBorder transform scale-95 transition-transform duration-300 relative mx-auto"
+        id="classroom-modal-container"
+      >
+        <button
+          onclick="closeClassroomModal()"
+          class="absolute top-5 right-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-darkBorder transition-colors"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+
+        <div id="classroom-screen-select" class="block space-y-6">
+          <div class="text-center max-w-md mx-auto">
+            <div
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary dark:text-blue-400 text-xs font-semibold mb-2.5"
+            >
+              <i data-lucide="users" class="w-4 h-4"></i> Classroom Foundation
+            </div>
+            <h3
+              class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white tracking-tight"
+            >
+              Choose Your Role
+            </h3>
+            <p
+              class="text-gray-500 dark:text-gray-400 text-xs sm:text-sm mt-1.5"
+            >
+              Select your role to start or join a classroom session.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-1">
+            <div
+              class="premium-card bg-bgBase dark:bg-darkBase p-6 rounded-2xl border border-gray-200 dark:border-darkBorder flex flex-col items-center text-center group hover:border-primary/50 transition-all shadow-sm"
+            >
+              <div
+                class="text-4xl mb-3.5 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-2xl group-hover:scale-110 transition-transform duration-300"
+              >
+                👨‍🏫
+              </div>
+              <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-6">
+                Teacher
+              </h4>
+              <button
+                onclick="
+                  toggleTeacherMode();
+                  showTeacherDashboard();
+                "
+                class="ripple-btn w-full bg-primary hover:bg-primaryHover text-white py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-auto"
+              >
+                Continue as Teacher
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div
+              class="premium-card bg-bgBase dark:bg-darkBase p-6 rounded-2xl border border-gray-200 dark:border-darkBorder flex flex-col items-center text-center group hover:border-accent/50 transition-all shadow-sm"
+            >
+              <div
+                class="text-4xl mb-3.5 p-3 bg-green-50 dark:bg-green-900/30 rounded-2xl group-hover:scale-110 transition-transform duration-300"
+              >
+                🧑‍🎓
+              </div>
+              <h4 class="text-lg font-bold text-gray-900 dark:text-white mb-6">
+                Student
+              </h4>
+              <button
+                onclick="
+                  toggleStudentMode();
+                  showStudentDashboard();
+                "
+                class="ripple-btn w-full bg-accent hover:bg-green-600 text-white py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold transition-colors shadow-sm flex items-center justify-center gap-2 mt-auto"
+              >
+                Continue as Student
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="classroom-screen-teacher" class="hidden space-y-5">
+          <div
+            class="flex items-center gap-3 border-b border-gray-100 dark:border-darkBorder pb-4"
+          >
+            <button
+              onclick="showSelectScreen()"
+              class="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-darkBorder transition-colors"
+            >
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h3
+                class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+              >
+                <span>👨‍🏫 Create Classroom</span>
+              </h3>
+              <p class="text-gray-500 dark:text-gray-400 text-xs">
+                Enter subject name to generate class code
+              </p>
+            </div>
+          </div>
+
+          <div id="teacher-creation-controls" class="block space-y-4 pt-1">
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2"
+                >Subject Name *</label
+              >
+              <input
+                id="teacher-subject-input"
+                type="text"
+                placeholder="Enter today's subject... (e.g. Mathematics)"
+                class="w-full h-12 bg-bgBase dark:bg-darkBase border border-gray-300 dark:border-darkBorder focus:border-primary focus:ring-2 focus:ring-primary/30 rounded-xl px-4 text-sm font-medium text-gray-900 dark:text-white outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-gray-600"
+              />
+              <p
+                id="teacher-subject-validation-msg"
+                class="text-red-500 text-xs font-medium mt-1.5 hidden"
+              ></p>
+            </div>
+            <button
+              onclick="handleCreateClassroom()"
+              class="ripple-btn w-full bg-primary hover:bg-primaryHover text-white h-12 px-6 rounded-xl font-medium text-sm transition-colors shadow-md flex items-center justify-center gap-2"
+            >
+              <i data-lucide="plus-circle" class="w-5 h-5"></i> Create Classroom
+            </button>
+          </div>
+
+          <div
+            id="teacher-created-success"
+            class="hidden space-y-4 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800/60 p-5 rounded-2xl"
+          >
+            <div class="flex items-center gap-3">
+              <div
+                class="w-10 h-10 rounded-full bg-accent text-white flex items-center justify-center shrink-0"
+              >
+                <i data-lucide="check" class="w-6 h-6"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-gray-900 dark:text-white text-base">
+                  Class Created Successfully
+                </h4>
+                <p class="text-gray-600 dark:text-gray-300 text-xs">
+                  Share this code with your students to let them join.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="bg-white dark:bg-darkSurface rounded-xl p-4 border border-green-200 dark:border-green-800 space-y-2.5"
+            >
+              <div class="flex items-center justify-between">
+                <span
+                  class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  >Subject</span
+                >
+                <span
+                  id="teacher-subject-display"
+                  class="font-bold text-sm text-gray-900 dark:text-white"
+                  >General</span
+                >
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-gray-100 dark:border-darkBorder pt-2.5"
+              >
+                <span
+                  class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  >Class Code</span
+                >
+                <div class="flex items-center gap-2">
+                  <span
+                    id="teacher-code-highlight"
+                    class="font-mono text-xl font-extrabold text-primary dark:text-blue-400 tracking-widest"
+                    >-----</span
+                  >
+                  <button
+                    onclick="copyClassCode()"
+                    class="text-gray-500 hover:text-primary transition-colors p-1"
+                    title="Copy Code"
+                  >
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-gray-100 dark:border-darkBorder pt-2.5"
+              >
+                <span
+                  class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  >Status</span
+                >
+                <span
+                  id="teacher-status-badge"
+                  class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+                >
+                  Not Started
+                </span>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-gray-100 dark:border-darkBorder pt-2.5"
+              >
+                <span
+                  class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  >Duration</span
+                >
+                <span
+                  id="teacher-card-duration"
+                  class="font-mono font-semibold text-xs text-gray-700 dark:text-gray-300"
+                >
+                  00:00:00
+                </span>
+              </div>
+              <div
+                class="flex items-center justify-between border-t border-gray-100 dark:border-darkBorder pt-2.5"
+              >
+                <span
+                  class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                  >Students Connected</span
+                >
+                <span
+                  id="teacher-card-students-count"
+                  class="font-bold text-sm text-accent dark:text-green-400"
+                >
+                  0
+                </span>
+              </div>
+            </div>
+
+            <button
+              onclick="enterClassroomWorkspace()"
+              class="ripple-btn w-full bg-accent hover:bg-green-600 text-white h-12 px-6 rounded-xl font-medium text-sm transition-colors shadow-md flex items-center justify-center gap-2"
+            >
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Enter
+              Classroom Workspace
+            </button>
+          </div>
+        </div>
+
+        <div id="classroom-screen-student" class="hidden space-y-5">
+          <div
+            class="flex items-center gap-3 border-b border-gray-100 dark:border-darkBorder pb-4"
+          >
+            <button
+              onclick="showSelectScreen()"
+              class="p-2 rounded-xl text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 hover:bg-gray-100 dark:hover:bg-darkBorder transition-colors"
+            >
+              <i data-lucide="arrow-left" class="w-5 h-5"></i>
+            </button>
+            <div>
+              <h3
+                class="text-lg sm:text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+              >
+                <span>🧑‍🎓 Join Classroom</span>
+              </h3>
+              <p class="text-gray-500 dark:text-gray-400 text-xs">
+                Enter your details and 5-character class code
+              </p>
+            </div>
+          </div>
+
+          <div id="student-join-form" class="block space-y-4 pt-1">
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2"
+                >Student Name *</label
+              >
+              <input
+                id="student-name-input"
+                type="text"
+                maxlength="30"
+                placeholder="Enter your name..."
+                class="w-full h-12 bg-bgBase dark:bg-darkBase border border-gray-300 dark:border-darkBorder focus:border-accent focus:ring-2 focus:ring-accent/30 rounded-xl px-4 text-sm font-medium text-gray-900 dark:text-white outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-gray-600"
+              />
+            </div>
+
+            <div>
+              <label
+                class="block text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2"
+                >Class Code *</label
+              >
+              <input
+                id="student-code-input"
+                type="text"
+                maxlength="5"
+                placeholder="ABCDE"
+                oninput="this.value = this.value.toUpperCase()"
+                class="w-full h-12 bg-bgBase dark:bg-darkBase border border-gray-300 dark:border-darkBorder focus:border-accent focus:ring-2 focus:ring-accent/30 rounded-xl px-4 font-mono text-base font-bold text-center tracking-widest text-gray-900 dark:text-white uppercase outline-none transition-all placeholder:text-gray-400 dark:placeholder:text-gray-600 placeholder:text-sm placeholder:font-normal placeholder:tracking-normal"
+              />
+              <p
+                id="student-validation-msg"
+                class="text-red-500 text-xs font-medium mt-2 hidden text-center"
+              ></p>
+            </div>
+
+            <button
+              onclick="handleJoinClassroom()"
+              class="ripple-btn w-full bg-accent hover:bg-green-600 text-white h-12 px-6 rounded-xl font-medium text-sm transition-colors shadow-md flex items-center justify-center gap-2"
+            >
+              <i data-lucide="log-in" class="w-5 h-5"></i> Join Classroom
+            </button>
+          </div>
+
+          <div
+            id="student-joined-success"
+            class="hidden space-y-4 bg-green-50 dark:bg-green-950/40 border border-green-200 dark:border-green-800/60 p-5 rounded-2xl text-center"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-accent text-white flex items-center justify-center mx-auto mb-2"
+            >
+              <i data-lucide="wifi" class="w-6 h-6"></i>
+            </div>
+            <h4 class="font-bold text-gray-900 dark:text-white text-lg">
+              Successfully Joined
+            </h4>
+            <p
+              id="student-welcome-msg"
+              class="text-gray-600 dark:text-gray-300 text-sm"
+            >
+              Connected to Classroom
+            </p>
+
+            <div
+              class="inline-flex items-center gap-3 bg-white dark:bg-darkSurface px-5 py-2.5 rounded-xl border border-green-200 dark:border-green-800"
+            >
+              <span class="text-xs font-medium text-gray-500 dark:text-gray-400"
+                >Class Code:</span
+              >
+              <span
+                id="student-code-highlight"
+                class="font-mono text-xl font-extrabold text-accent dark:text-green-400 tracking-wider"
+                >A7K2P</span
+              >
+              <span
+                class="flex items-center gap-1.5 text-xs font-bold text-accent bg-green-100 dark:bg-green-900/50 px-2.5 py-1 rounded-full border border-green-300 dark:border-green-700 ml-2"
+              >
+                <span
+                  class="w-2 h-2 rounded-full bg-accent animate-ping"
+                ></span>
+                Connected
+              </span>
+            </div>
+
+            <button
+              onclick="enterClassroomWorkspace()"
+              class="ripple-btn w-full bg-accent hover:bg-green-600 text-white h-12 px-6 rounded-xl font-medium text-sm transition-colors shadow-md flex items-center justify-center gap-2 mt-4"
+            >
+              <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Enter
+              Classroom Workspace
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="end-classroom-confirm-modal"
+      class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 backdrop-blur-sm z-[100] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300"
+    >
+      <div
+        class="bg-white dark:bg-darkSurface rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-gray-100 dark:border-darkBorder transform scale-95 transition-transform duration-300 relative text-center space-y-4"
+      >
+        <div
+          class="w-12 h-12 rounded-full bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 mx-auto flex items-center justify-center"
+        >
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 class="text-xl font-bold text-gray-900 dark:text-white">
+            End this classroom?
+          </h3>
+          <p
+            class="text-xs text-gray-500 dark:text-gray-400 mt-1.5 leading-relaxed"
+          >
+            All connected students will automatically leave the classroom.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 pt-2">
+          <button
+            onclick="hideEndConfirmation()"
+            class="ripple-btn flex-1 bg-gray-100 dark:bg-darkBorder hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-gray-200 py-2.5 rounded-xl text-xs font-semibold transition-colors"
+          >
+            Cancel
+          </button>
+          <button
+            onclick="endClassroom()"
+            class="ripple-btn flex-1 bg-red-600 hover:bg-red-700 text-white py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-sm"
+          >
+            End Class
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div
+      id="teacher-class-ended-modal"
+      class="fixed inset-0 bg-slate-900/70 dark:bg-black/85 backdrop-blur-md z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300"
+    >
+      <div
+        class="bg-white dark:bg-darkSurface rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-gray-100 dark:border-darkBorder transform scale-95 transition-transform duration-300 relative text-center space-y-5"
+      >
+        <div
+          class="w-14 h-14 rounded-2xl bg-green-50 dark:bg-green-950/40 text-accent dark:text-green-400 mx-auto flex items-center justify-center shadow-inner"
+        >
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+
+        <div>
+          <h3
+            class="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight"
+          >
+            Class Ended Successfully
+          </h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            Thank you for using SignBridge AI.
+          </p>
+        </div>
+
+        <div
+          class="bg-bgBase dark:bg-darkBase rounded-2xl p-4 border border-gray-100 dark:border-darkBorder space-y-3 text-left"
+        >
+          <div class="flex items-center justify-between">
+            <span
+              class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >Subject</span
+            >
+            <span
+              id="ended-teacher-subject"
+              class="font-bold text-sm text-gray-900 dark:text-white"
+              >General</span
+            >
+          </div>
+          <div
+            class="flex items-center justify-between border-t border-gray-200/60 dark:border-darkBorder pt-2.5"
+          >
+            <span
+              class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >Duration</span
+            >
+            <span
+              id="ended-teacher-duration"
+              class="font-mono font-bold text-sm text-primary dark:text-blue-400"
+              >00:00:00</span
+            >
+          </div>
+          <div
+            class="flex items-center justify-between border-t border-gray-200/60 dark:border-darkBorder pt-2.5"
+          >
+            <span
+              class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >Students Connected</span
+            >
+            <span
+              id="ended-teacher-students"
+              class="font-bold text-sm text-accent dark:text-green-400"
+              >0</span
+            >
+          </div>
+        </div>
+
+        <button
+          onclick="returnHome()"
+          class="ripple-btn w-full bg-primary hover:bg-primaryHover text-white h-12 rounded-xl font-medium text-sm transition-colors shadow-md flex items-center justify-center gap-2"
+        >
+          <i data-lucide="home" class="w-4 h-4"></i> Return to Home
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="student-class-ended-modal"
+      class="fixed inset-0 bg-slate-900/80 dark:bg-black/90 backdrop-blur-md z-[110] flex items-center justify-center p-4 opacity-0 pointer-events-none transition-opacity duration-300"
+    >
+      <div
+        class="bg-white dark:bg-darkSurface rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-gray-100 dark:border-darkBorder transform scale-95 transition-transform duration-300 relative text-center space-y-5"
+      >
+        <div
+          class="w-16 h-16 rounded-3xl bg-blue-50 dark:bg-blue-950/40 text-primary dark:text-blue-400 mx-auto flex items-center justify-center shadow-inner"
+        >
+          <i data-lucide="graduation-cap" class="w-9 h-9"></i>
+        </div>
+
+        <div>
+          <h3
+            class="text-2xl font-extrabold text-gray-900 dark:text-white tracking-tight"
+          >
+            Class Has Ended
+          </h3>
+          <p class="text-sm font-medium text-gray-600 dark:text-gray-300 mt-1">
+            Today's lesson has finished.
+          </p>
+        </div>
+
+        <div
+          class="bg-bgBase dark:bg-darkBase rounded-2xl p-4 border border-gray-100 dark:border-darkBorder flex items-center justify-between"
+        >
+          <span
+            class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+            >Duration</span
+          >
+          <span
+            id="ended-student-duration"
+            class="font-mono font-bold text-base text-primary dark:text-blue-400"
+            >42 Minutes</span
+          >
+        </div>
+
+        <p class="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
+          Your teacher has ended this classroom session.<br />Thank you.
+        </p>
+
+        <button
+          onclick="returnHome()"
+          class="ripple-btn w-full bg-accent hover:bg-green-600 text-white h-12 rounded-xl font-medium text-sm transition-colors shadow-md flex items-center justify-center gap-2"
+        >
+          <i data-lucide="home" class="w-4 h-4"></i> Return Home
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="subtitle-fullscreen-modal"
+      class="fixed inset-0 bg-slate-950 text-white z-[200] flex flex-col justify-between p-6 sm:p-10 opacity-0 pointer-events-none transition-opacity duration-300"
+    >
+      <div
+        class="flex items-center justify-between border-b border-slate-800 pb-4 shrink-0"
+      >
+        <div class="flex items-center gap-3">
+          <span
+            class="w-3.5 h-3.5 rounded-full bg-red-500 animate-pulse"
+          ></span>
+          <span
+            class="font-bold text-sm tracking-wider uppercase text-slate-300"
+            >Teacher Live Caption</span
+          >
+        </div>
+        <div class="flex items-center gap-3">
+          <div
+            class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-xl p-1"
+          >
+            <button
+              onclick="decreaseSubtitleFont()"
+              class="ripple-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-colors"
+              title="Decrease Font Size"
+            >
+              A-
+            </button>
+            <span
+              id="subtitle-font-size-label"
+              class="text-xs font-mono font-bold px-2 text-slate-400"
+              >16px</span
+            >
+            <button
+              onclick="increaseSubtitleFont()"
+              class="ripple-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition-colors"
+              title="Increase Font Size"
+            >
+              A+
+            </button>
+          </div>
+
+          <button
+            onclick="exitSubtitleFullscreen()"
+            class="ripple-btn flex items-center gap-2 bg-red-600/90 hover:bg-red-600 text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-lg"
+          >
+            <i data-lucide="minimize-2" class="w-4 h-4"></i> Exit Fullscreen
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="fullscreen-subtitle-container"
+        class="flex-1 w-full overflow-y-auto py-6 px-4 sm:px-8 text-left custom-scrollbar my-4 min-h-0"
+      >
+        <div
+          id="fullscreen-subtitle-text"
+          class="font-medium text-white leading-relaxed tracking-normal transition-all duration-200 break-words w-full text-left whitespace-pre-wrap"
+          style="font-size: 16px"
+        >
+          Waiting for teacher...
+        </div>
+      </div>
+
+      <div
+        class="flex items-center justify-between border-t border-slate-800 pt-4 text-xs text-slate-400 font-medium shrink-0"
+      >
+        <span>SignBridge AI • Deaf Accessibility Mode</span>
+        <span
+          >Press
+          <kbd
+            class="px-1.5 py-0.5 bg-slate-800 border border-slate-700 rounded text-[10px] font-mono text-slate-300"
+            >ESC</kbd
+          >
+          to exit</span
+        >
+      </div>
+    </div>
+
+    <main id="view-landing" class="block transition-opacity duration-500">
+      <section
+        id="home"
+        class="pt-28 pb-16 md:pt-36 md:pb-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+      >
+        <div
+          class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-center text-left"
+        >
+          <div class="flex flex-col items-start">
+            <div
+              class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 dark:bg-primary/20 text-primary dark:text-blue-400 text-sm font-medium mb-6 border border-primary/20"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span>AI Classroom Assistant for Inclusive Education</span>
+            </div>
+
+            <h1
+              class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-gray-900 dark:text-white tracking-tight leading-[1.1] mb-6"
+            >
+              Breaking<br class="hidden sm:inline" />
+              Communication<br class="hidden sm:inline" />
+              Barriers<br />
+              <span
+                class="text-transparent bg-clip-text bg-gradient-to-r from-primary via-blue-500 to-indigo-400"
+                >for Inclusive Classrooms</span
+              >
+            </h1>
+
+            <p
+              class="text-base sm:text-lg text-gray-600 dark:text-gray-300 max-w-xl mb-8 leading-relaxed"
+            >
+              Bridging Communication, Empowering Inclusive Learning. SignBridge
+              AI integrates live transcription with real-time gesture
+              recognition to ensure every student is heard and understood.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-4">
+              <button
+                onclick="openClassroomModal()"
+                class="ripple-btn bg-primary hover:bg-primaryHover text-white px-8 py-3.5 rounded-full text-base font-medium transition-all shadow-lg shadow-primary/30 flex items-center justify-center gap-2 cursor-pointer"
+              >
+                Try Demo <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+              <a
+                href="#how-it-works"
+                class="ripple-btn ripple-dark bg-white dark:bg-darkSurface hover:bg-gray-50 dark:hover:bg-darkBorder text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-darkBorder px-8 py-3.5 rounded-full text-base font-medium transition-all shadow-sm flex items-center justify-center gap-2"
+              >
+                Learn More
+              </a>
+            </div>
+          </div>
+
+          <div class="relative w-full max-w-lg lg:max-w-xl mx-auto">
+            <div
+              class="relative rounded-3xl overflow-hidden shadow-[0_0_50px_rgba(37,99,235,0.2)] border-2 border-primary/20 bg-darkSurface group"
+            >
+              <img
+                src="/assets/images/gestures/inclusive_classroom_1.jpg"
+                onerror="
+                  this.onerror = null;
+                  this.src = '/assets/images/gestures/inclusive_classroom_1.jpg';
+                "
+                alt="Inclusive Classroom AI Assistant"
+                referrerpolicy="no-referrer"
+                class="w-full h-[360px] sm:h-[420px] object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+              />
+
+              <div
+                class="absolute top-4 left-4 sm:top-5 sm:left-5 bg-slate-950/85 backdrop-blur-md text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-full flex items-center gap-2 border border-white/15 shadow-xl"
+              >
+                <span
+                  class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"
+                ></span>
+                <span>Live Caption Active</span>
+              </div>
+
+              <div
+                class="absolute bottom-4 right-4 sm:bottom-5 sm:right-5 bg-slate-950/90 backdrop-blur-md text-white px-4 py-2.5 rounded-2xl flex items-center gap-3 border border-white/15 shadow-2xl"
+              >
+                <div
+                  class="p-2 bg-primary/20 text-primary rounded-xl flex items-center justify-center"
+                >
+                  <i data-lucide="hand" class="w-4 h-4 text-primary"></i>
+                </div>
+                <div>
+                  <div
+                    class="text-[10px] font-bold uppercase tracking-wider text-gray-400"
+                  >
+                    GESTURE DETECTED
+                  </div>
+                  <div
+                    class="text-xs sm:text-sm font-bold text-emerald-400 flex items-center gap-1"
+                  >
+                    🙋 "Raise Hand" (99.4%)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="features"
+        class="py-20 bg-white dark:bg-darkSurface border-t border-gray-100 dark:border-darkBorder transition-colors duration-300"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2
+              class="text-3xl sm:text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight mb-4"
+            >
+              Empowering Education Without Boundaries
+            </h2>
+            <p
+              class="text-gray-600 dark:text-gray-300 text-base sm:text-lg leading-relaxed"
+            >
+              Combining Computer Vision and Speech Recognition so deaf,
+              hard-of-hearing, and hearing students thrive together in one
+              classroom.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+            <div
+              class="bg-slate-900/90 dark:bg-darkBase p-6 sm:p-8 rounded-3xl border border-gray-800 dark:border-darkBorder shadow-xl flex flex-col justify-between group"
+            >
+              <div>
+                <div
+                  class="relative rounded-2xl overflow-hidden mb-6 aspect-[4/3] w-full bg-slate-950"
+                >
+                  <img
+                    src="/assets/images/gestures/real-time_gesture.jpg"
+                    onerror="
+                      this.onerror = null;
+                      this.src = '/assets/images/gestures/real-time_gesture.jpg';
+                    "
+                    alt="Real-Time Gesture Translation"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+
+                  <div
+                    class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center gap-2 border border-white/15 shadow-lg"
+                  >
+                    <i data-lucide="scan" class="w-4 h-4 text-emerald-400"></i>
+                    <span>MediaPipe Hand Landmark Tracking</span>
+                  </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-white mb-3">
+                  Real-Time Gesture Translation
+                </h3>
+                <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                  Students use natural hand gestures in front of their webcam.
+                  SignBridge instantly translates signed signals into classroom
+                  alerts for the teacher in real-time.
+                </p>
+              </div>
+            </div>
+
+            <div
+              class="bg-slate-900/90 dark:bg-darkBase p-6 sm:p-8 rounded-3xl border border-gray-800 dark:border-darkBorder shadow-xl flex flex-col justify-between group"
+            >
+              <div>
+                <div
+                  class="relative rounded-2xl overflow-hidden mb-6 aspect-[4/3] w-full bg-slate-950"
+                >
+                  <img
+                    src="/assets/images/gestures/live_subtitles.jpg"
+                    onerror="
+                      this.onerror = null;
+                      this.src = '/assets/images/gestures/live_subtitles.jpg';
+                    "
+                    alt="Instant Captions & AI Summaries"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-out"
+                  />
+
+                  <div
+                    class="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 bg-slate-950/85 backdrop-blur-md px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-white flex items-center gap-2 border border-white/15 shadow-lg"
+                  >
+                    <i
+                      data-lucide="subtitles"
+                      class="w-4 h-4 text-blue-400"
+                    ></i>
+                    <span>Automatic Speech Recognition & Transcripts</span>
+                  </div>
+                </div>
+
+                <h3 class="text-2xl font-bold text-white mb-3">
+                  Instant Captions & AI Summaries
+                </h3>
+                <p class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                  Speech from teachers is transcribed on the fly and broadcasted
+                  to connected student screens, followed by automatic
+                  AI-generated lesson summaries.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="how-it-works"
+        class="py-24 bg-bgBase dark:bg-darkBase transition-colors duration-300"
+      >
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-16">
+            <h2
+              class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-4"
+            >
+              How It Works
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">
+              A seamless loop of communication.
+            </p>
+          </div>
+
+          <div
+            class="relative border-l-2 border-primary/20 dark:border-primary/40 ml-4 md:ml-12 space-y-12 pb-4"
+          >
+            <div class="relative pl-8 md:pl-12 group">
+              <div
+                class="absolute -left-[9px] top-1.5 w-4 h-4 bg-white dark:bg-darkBase border-2 border-primary rounded-full group-hover:bg-primary transition-colors"
+              ></div>
+              <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div
+                  class="text-primary font-bold text-sm uppercase tracking-wider w-20"
+                >
+                  Step 1
+                </div>
+                <div
+                  class="bg-white dark:bg-darkSurface p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-darkBorder flex-1 premium-card"
+                >
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white">
+                    Teacher speaks
+                  </h4>
+                  <p class="text-gray-500 dark:text-gray-400 mt-1">
+                    Educator delivers the lesson normally using their
+                    microphone.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="relative pl-8 md:pl-12 group">
+              <div
+                class="absolute -left-[9px] top-1.5 w-4 h-4 bg-white dark:bg-darkBase border-2 border-primary rounded-full group-hover:bg-primary transition-colors"
+              ></div>
+              <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div
+                  class="text-primary font-bold text-sm uppercase tracking-wider w-20"
+                >
+                  Step 2
+                </div>
+                <div
+                  class="bg-white dark:bg-darkSurface p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-darkBorder flex-1 premium-card"
+                >
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white">
+                    Subtitle generated
+                  </h4>
+                  <p class="text-gray-500 dark:text-gray-400 mt-1">
+                    Voice is instantly converted into readable captions on the
+                    student's screen.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="relative pl-8 md:pl-12 group">
+              <div
+                class="absolute -left-[9px] top-1.5 w-4 h-4 bg-white dark:bg-darkBase border-2 border-accent rounded-full group-hover:bg-accent transition-colors"
+              ></div>
+              <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div
+                  class="text-accent dark:text-green-400 font-bold text-sm uppercase tracking-wider w-20"
+                >
+                  Step 3
+                </div>
+                <div
+                  class="bg-white dark:bg-darkSurface p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-darkBorder flex-1 premium-card"
+                >
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white">
+                    Student performs gesture
+                  </h4>
+                  <p class="text-gray-500 dark:text-gray-400 mt-1">
+                    Student uses webcam to sign commands like "Raise Hand" or
+                    "Speak Slower".
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="relative pl-8 md:pl-12 group">
+              <div
+                class="absolute -left-[9px] top-1.5 w-4 h-4 bg-white dark:bg-darkBase border-2 border-primary rounded-full group-hover:bg-primary transition-colors"
+              ></div>
+              <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div
+                  class="text-primary font-bold text-sm uppercase tracking-wider w-20"
+                >
+                  Step 4
+                </div>
+                <div
+                  class="bg-white dark:bg-darkSurface p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-darkBorder flex-1 premium-card"
+                >
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white">
+                    Teacher responds
+                  </h4>
+                  <p class="text-gray-500 dark:text-gray-400 mt-1">
+                    The system notifies the teacher of the student's need in
+                    real-time.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="relative pl-8 md:pl-12 group">
+              <div
+                class="absolute -left-[9px] top-1.5 w-4 h-4 bg-white dark:bg-darkBase border-2 border-purple-500 rounded-full group-hover:bg-purple-500 transition-colors"
+              ></div>
+              <div class="flex flex-col md:flex-row md:items-center gap-4">
+                <div
+                  class="text-purple-600 dark:text-purple-400 font-bold text-sm uppercase tracking-wider w-20"
+                >
+                  Step 5
+                </div>
+                <div
+                  class="bg-white dark:bg-darkSurface p-6 rounded-2xl shadow-sm border border-gray-100 dark:border-darkBorder flex-1 premium-card"
+                >
+                  <h4 class="text-lg font-bold text-gray-900 dark:text-white">
+                    AI generates lesson summary
+                  </h4>
+                  <p class="text-gray-500 dark:text-gray-400 mt-1">
+                    Post-session, the AI compiles all transcriptions into
+                    beautifully formatted study notes.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section
+        id="about"
+        class="py-24 bg-white dark:bg-darkSurface border-t border-gray-100 dark:border-darkBorder transition-colors duration-300"
+      >
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-3xl mx-auto mb-16">
+            <h2
+              class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight mb-4"
+            >
+              Supported Gestures
+            </h2>
+            <p class="text-gray-500 dark:text-gray-400 text-lg">
+              Our vision model currently identifies 15 distinct classroom
+              commands.
+            </p>
+          </div>
+          <div
+            class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
+            id="gestures-grid"
+          ></div>
+        </div>
+      </section>
+
+      <footer
+        class="bg-white dark:bg-darkSurface border-t border-gray-100 dark:border-darkBorder py-10 transition-colors duration-300"
+      >
+        <div
+          class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center gap-4"
+        >
+          <div class="flex items-center gap-2">
+            <div
+              class="w-6 h-6 rounded bg-primary flex items-center justify-center text-white"
+            >
+              <svg
+                class="w-3.5 h-3.5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                />
+                <path d="M12 16v-5" />
+                <path d="M9 16v-3" />
+                <path d="M15 16v-4" />
+                <circle cx="12" cy="8" r="1.5" fill="currentColor" />
+                <circle cx="9" cy="10" r="1.5" fill="currentColor" />
+                <circle cx="15" cy="9" r="1.5" fill="currentColor" />
+              </svg>
+            </div>
+            <span class="font-bold text-gray-900 dark:text-white"
+              >SignBridge AI</span
+            >
+          </div>
+          <div
+            class="text-sm text-gray-500 dark:text-gray-400 font-medium text-center md:text-right"
+          >
+            Hackathon:
+            <span class="text-gray-900 dark:text-gray-200 font-semibold"
+              >CSC Summer Impactathon</span
+            >
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main
+      id="view-demo"
+      class="hidden min-h-screen pt-24 pb-12 px-4 sm:px-6 lg:px-8 max-w-[1400px] mx-auto transition-opacity duration-500"
+    >
+      <div
+        class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4"
+      >
+        <div>
+          <a
+            href="#home"
+            class="inline-flex items-center text-sm font-medium text-gray-500 dark:text-gray-400 hover:text-primary dark:hover:text-primary mb-2 transition-colors"
+          >
+            <i data-lucide="arrow-left" class="w-4 h-4 mr-1"></i> Back to
+            Landing Page
+          </a>
+          <h2
+            class="text-3xl font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-3"
+          >
+            <span>Live Session Workspace</span>
+          </h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div
+            id="workspace-classroom-bar"
+            class="hidden items-center gap-2 bg-white dark:bg-darkSurface px-4 py-2 rounded-full border border-gray-200 dark:border-darkBorder shadow-sm text-sm"
+          >
+            <span
+              id="workspace-classroom-mode-badge"
+              class="font-bold text-primary dark:text-blue-400"
+              >👨‍🏫 Teacher</span
+            >
+            <span class="text-gray-300 dark:text-gray-700">|</span>
+            <span class="text-xs text-gray-500 dark:text-gray-400">Code:</span>
+            <span
+              id="workspace-classroom-code"
+              class="font-mono font-bold text-gray-900 dark:text-white tracking-wider"
+              >A7K2P</span
+            >
+            <span
+              id="workspace-classroom-status-indicator"
+              class="w-2.5 h-2.5 rounded-full bg-accent ml-1"
+              title="Connected"
+            ></span>
+          </div>
+
+          <div
+            class="flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-darkSurface px-4 py-2 rounded-full border border-gray-200 dark:border-darkBorder shadow-sm"
+          >
+            <div
+              class="w-2.5 h-2.5 rounded-full bg-red-500 recording-dot"
+            ></div>
+            Session Active
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="teacher-session-panel"
+        class="hidden mb-6 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder transition-all teacher-only"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-gray-100 dark:border-darkBorder"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="p-2.5 bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 rounded-xl"
+            >
+              <i data-lucide="presentation" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                Teacher Classroom Session
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                Manage class code, active status, duration timer & connected
+                students
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400"
+              >Class Status:</span
+            >
+            <span
+              id="teacher-session-status-badge"
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
+            >
+              Waiting
+            </span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            class="bg-bgBase dark:bg-darkBase p-4 rounded-2xl border border-gray-100 dark:border-darkBorder flex flex-col justify-between"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >Subject & Code</span
+              >
+              <span
+                id="teacher-session-subject"
+                class="text-xs font-bold text-primary dark:text-blue-400 truncate max-w-[110px]"
+                >General</span
+              >
+            </div>
+            <div class="flex items-center justify-between mt-2">
+              <span
+                id="teacher-session-code"
+                class="font-mono text-2xl font-extrabold text-primary dark:text-blue-400 tracking-wider"
+                >-----</span
+              >
+              <button
+                onclick="copyClassCode()"
+                class="text-xs text-gray-500 hover:text-primary transition-colors p-1"
+                title="Copy Code"
+              >
+                <i data-lucide="copy" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="bg-bgBase dark:bg-darkBase p-4 rounded-2xl border border-gray-100 dark:border-darkBorder flex flex-col justify-between"
+          >
+            <span
+              class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >Class Duration</span
+            >
+            <div class="flex items-center gap-2 mt-2">
+              <i data-lucide="clock" class="w-5 h-5 text-primary"></i>
+              <span
+                id="teacher-timer-display"
+                class="font-mono text-2xl font-bold text-gray-900 dark:text-white"
+                >00:00:00</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="bg-bgBase dark:bg-darkBase p-4 rounded-2xl border border-gray-100 dark:border-darkBorder flex flex-col justify-between"
+          >
+            <div class="flex items-center justify-between">
+              <span
+                class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+                >Connected Students</span
+              >
+              <span
+                id="teacher-students-count"
+                class="font-mono text-base font-bold text-gray-900 dark:text-white"
+                >0</span
+              >
+            </div>
+            <div
+              id="teacher-students-list"
+              class="flex flex-wrap gap-1.5 mt-2 max-h-[50px] overflow-y-auto"
+            >
+              <span class="text-xs text-gray-400 dark:text-gray-500 italic"
+                >No students connected yet</span
+              >
+            </div>
+          </div>
+
+          <div
+            class="bg-bgBase dark:bg-darkBase p-3.5 rounded-2xl border border-gray-100 dark:border-darkBorder flex flex-col justify-center gap-2"
+          >
+            <button
+              onclick="generateClassCode()"
+              class="ripple-btn bg-white dark:bg-darkSurface hover:bg-gray-50 dark:hover:bg-darkBorder text-gray-800 dark:text-gray-200 border border-gray-200 dark:border-darkBorder px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center justify-center gap-1.5"
+            >
+              <i data-lucide="key" class="w-3.5 h-3.5"></i> Generate Code
+            </button>
+            <div class="flex gap-2">
+              <button
+                onclick="startClass()"
+                class="ripple-btn flex-1 bg-accent hover:bg-green-600 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors shadow-sm flex items-center justify-center gap-1"
+              >
+                <i data-lucide="play" class="w-3.5 h-3.5"></i> Start Class
+              </button>
+              <button
+                onclick="showEndConfirmation()"
+                class="ripple-btn flex-1 bg-red-600 hover:bg-red-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors shadow-sm flex items-center justify-center gap-1"
+              >
+                <i data-lucide="square" class="w-3.5 h-3.5"></i> End Class
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div
+        id="student-sync-panel"
+        class="hidden mb-6 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder transition-all student-only"
+      >
+        <div
+          class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-gray-100 dark:border-darkBorder"
+        >
+          <div class="flex items-center gap-3">
+            <div
+              class="p-2.5 bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 rounded-xl"
+            >
+              <i data-lucide="radio" class="w-5 h-5 animate-pulse"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-bold text-gray-900 dark:text-white">
+                Student Classroom Feed
+              </h3>
+              <p class="text-xs text-gray-500 dark:text-gray-400">
+                Live synchronized stream from teacher session
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-gray-500 dark:text-gray-400"
+              >Teacher Status:</span
+            >
+            <span
+              id="student-teacher-status-badge"
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border border-gray-200 dark:border-gray-700"
+            >
+              Waiting for teacher...
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <div
+            class="bg-bgBase dark:bg-darkBase p-4 rounded-2xl border border-gray-100 dark:border-darkBorder flex flex-col justify-between"
+          >
+            <div>
+              <div
+                class="flex items-center gap-2 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider"
+              >
+                <i data-lucide="bell" class="w-4 h-4 text-purple-500"></i>
+                System Messages
+              </div>
+              <div
+                id="student-system-messages-feed"
+                class="text-xs text-gray-600 dark:text-gray-400 space-y-1.5 min-h-[60px] max-h-[120px] overflow-y-auto"
+              >
+                <div class="flex items-center gap-1.5 text-gray-400 italic">
+                  <span>Waiting for teacher...</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div
+          id="gesture-camera-section"
+          class="lg:col-span-8 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder flex flex-col h-[500px] lg:h-[600px]"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div
+              class="p-2.5 bg-green-50 dark:bg-green-900/30 text-accent dark:text-green-400 rounded-xl"
+            >
+              <i data-lucide="camera" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Gesture Recognition
+            </h3>
+
+            <div
+              class="ml-auto flex flex-col sm:flex-row items-end sm:items-center gap-2"
+            >
+              <span
+                id="speaking-badge"
+                class="hidden text-xs font-semibold px-3 py-1 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 transition-colors items-center gap-1 animate-pulse"
+              >
+                🔊 Speaking...
+              </span>
+
+              <span
+                class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-100 dark:bg-darkBase text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-darkBorder"
+              >
+                Hands: <span id="hands-count-badge">0</span>
+              </span>
+              <span
+                id="hand-status-badge"
+                class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-100 dark:bg-darkBase text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-darkBorder transition-colors"
+              >
+                ⚪ Camera Off
+              </span>
+            </div>
+          </div>
+
+          <div class="flex gap-3 mb-4">
+            <button
+              id="btn-toggle-camera"
+              class="ripple-btn flex-1 bg-primary hover:bg-primaryHover text-white px-3 py-2 rounded-xl text-sm font-medium transition-all shadow-sm flex items-center justify-center gap-2 border border-transparent"
+            >
+              <i
+                data-lucide="video"
+                id="toggle-camera-icon"
+                class="w-4 h-4"
+              ></i>
+              <span id="toggle-camera-text">Start Camera</span>
+            </button>
+          </div>
+
+          <div
+            class="flex-1 relative w-full overflow-hidden bg-slate-900 dark:bg-black rounded-2xl flex flex-col items-center justify-center group shadow-inner"
+          >
+            <video
+              id="webcam-video"
+              class="hidden"
+              autoplay
+              playsinline
+            ></video>
+            <canvas
+              id="output-canvas"
+              class="absolute w-full h-full object-cover rounded-2xl"
+            ></canvas>
+
+            <div
+              id="camera-overlay"
+              class="absolute inset-0 flex flex-col items-center justify-center bg-slate-900/90 dark:bg-black/90 z-10 transition-opacity"
+            >
+              <i
+                data-lucide="video-off"
+                id="camera-icon"
+                class="w-16 h-16 text-gray-500 mb-4"
+              ></i>
+              <p
+                id="camera-status-text"
+                class="text-gray-400 font-medium text-lg text-center px-4"
+              >
+                Camera is Off
+              </p>
+            </div>
+
+            <div
+              id="in-camera-status"
+              class="absolute top-4 left-4 px-3 py-1.5 bg-black/60 backdrop-blur-md rounded-lg text-xs font-semibold text-white shadow-lg border border-white/10 transition-colors hidden z-20 flex items-center gap-2"
+            >
+              <span
+                class="w-2 h-2 rounded-full bg-gray-400 transition-colors"
+                id="in-camera-dot"
+              ></span>
+              <span id="in-camera-text">Waiting for Hand</span>
+            </div>
+
+            <div
+              id="gesture-result-overlay"
+              class="absolute bottom-6 left-1/2 transform -translate-x-1/2 bg-white/95 dark:bg-darkSurface/95 backdrop-blur-md p-4 rounded-2xl shadow-xl border border-gray-200 dark:border-darkBorder flex flex-col items-center min-w-[220px] transition-all duration-300 opacity-0 translate-y-4 z-30 pointer-events-none"
+            >
+              <span
+                class="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-wider mb-1"
+                >Gesture Status</span
+              >
+              <h4
+                id="gesture-name-display"
+                class="text-lg font-bold text-gray-500 dark:text-gray-400 mb-3 text-center leading-tight transition-opacity duration-300"
+              >
+                Searching...
+              </h4>
+              <div
+                class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-1.5 overflow-hidden"
+              >
+                <div
+                  id="gesture-confidence-bar"
+                  class="bg-gray-400 h-2 rounded-full transition-all duration-300 ease-out"
+                  style="width: 0%"
+                ></div>
+              </div>
+              <span
+                id="gesture-confidence-text"
+                class="text-xs font-bold text-gray-500 dark:text-gray-400"
+                >Confidence: 0%</span
+              >
+            </div>
+
+            <div
+              id="debug-landmarks-container"
+              class="absolute top-4 right-4 bottom-4 w-48 bg-black/70 backdrop-blur-md rounded-xl p-3 overflow-y-auto z-20 border border-gray-700 shadow-xl custom-scrollbar"
+              style="display: none"
+            >
+              <h4
+                class="text-xs font-bold text-accent mb-2 border-b border-accent/30 pb-2 sticky top-0 bg-black/70 z-10"
+              >
+                Landmark Debug
+              </h4>
+              <div
+                id="debug-landmarks-content"
+                class="text-[10px] text-gray-300 font-mono space-y-3"
+              ></div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          class="lg:col-span-4 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder flex flex-col h-[500px] lg:h-[600px]"
+        >
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div
+                id="mic-icon-container"
+                class="p-2.5 bg-blue-50 dark:bg-blue-900/30 text-primary dark:text-blue-400 rounded-xl transition-colors"
+              >
+                <i data-lucide="mic" id="mic-icon" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3
+                  class="text-lg font-semibold text-gray-900 dark:text-white leading-tight"
+                >
+                  Live Caption
+                </h3>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="showFullscreenSubtitle()"
+                class="p-1.5 rounded-lg text-gray-500 hover:text-primary hover:bg-gray-100 dark:hover:bg-darkBorder transition-colors"
+                title="Fullscreen Subtitle"
+              >
+                <i data-lucide="maximize-2" class="w-4 h-4"></i>
+              </button>
+              <span
+                id="caption-status-badge"
+                class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-100 dark:bg-darkBase text-gray-600 dark:text-gray-400 border border-gray-200 dark:border-darkBorder transition-colors"
+              >
+                🔴 Stopped
+              </span>
+            </div>
+          </div>
+
+          <div class="flex gap-2 mb-4 teacher-only">
+            <button
+              id="btn-start-caption"
+              class="ripple-btn flex-1 bg-primary hover:bg-primaryHover text-white px-3 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2 border border-transparent"
+            >
+              <i data-lucide="play" class="w-4 h-4"></i> Start Listening
+            </button>
+            <button
+              id="btn-stop-caption"
+              class="ripple-btn ripple-dark flex-1 bg-white dark:bg-darkSurface hover:bg-gray-50 dark:hover:bg-darkBorder text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-darkBorder px-3 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm flex items-center justify-center gap-2"
+            >
+              <i data-lucide="square" class="w-4 h-4"></i> Stop
+            </button>
+            <button
+              id="btn-reset-caption"
+              title="Reset Transcript"
+              class="ripple-btn ripple-dark bg-white dark:bg-darkSurface hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 dark:text-red-400 border border-gray-200 dark:border-darkBorder px-3 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm flex items-center justify-center"
+            >
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <div
+            id="transcript-container"
+            class="flex-1 flex flex-col bg-gray-50/50 dark:bg-darkBase/50 rounded-2xl border border-gray-200 dark:border-darkBorder p-5 overflow-y-auto scroll-smooth"
+          >
+            <div class="h-full flex flex-col">
+              <p
+                id="transcript-placeholder"
+                class="text-gray-400 dark:text-gray-500 font-medium text-lg italic text-center my-auto transition-opacity"
+              >
+                Waiting for teacher voice...
+              </p>
+              <div
+                id="active-transcript-area"
+                class="text-left mt-0 hidden group"
+              >
+                <span
+                  id="final-text"
+                  contenteditable="true"
+                  class="text-gray-800 dark:text-gray-200 font-medium text-lg leading-relaxed outline-none hover:bg-gray-200 dark:hover:bg-darkBorder focus:bg-white dark:focus:bg-darkSurface focus:ring-2 focus:ring-primary/50 rounded-lg transition-all cursor-text block min-h-[1.5rem]"
+                ></span>
+                <span
+                  id="interim-text"
+                  class="text-gray-400 dark:text-gray-500 font-medium text-lg italic leading-relaxed block mt-1"
+                ></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div
+          id="classroom-gesture-guide-section"
+          class="lg:col-span-12 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder mt-2"
+        >
+          <div
+            class="mb-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+          >
+            <div>
+              <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+                Classroom Gesture Guide
+              </h3>
+              <p class="text-gray-500 dark:text-gray-400 mt-1">
+                Perform these static gestures in front of the camera. The system
+                will highlight them in real-time.
+              </p>
+            </div>
+          </div>
+          <div
+            class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4"
+            id="interactive-gesture-guide"
+          ></div>
+        </div>
+
+        <div
+          id="ai-summary-card"
+          class="lg:col-span-8 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder flex flex-col min-h-[250px] max-h-[400px] teacher-only"
+        >
+          <div class="flex items-center gap-3 mb-4">
+            <div
+              class="p-2.5 bg-purple-50 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-xl"
+            >
+              <i data-lucide="file-text" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              AI Lesson Summary
+            </h3>
+
+            <button
+              id="btn-generate-summary"
+              disabled
+              class="ml-auto ripple-btn bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded-xl text-sm font-medium transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+            >
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Generate
+            </button>
+          </div>
+
+          <div
+            id="summary-content-area"
+            class="flex-1 bg-gray-50 dark:bg-darkBase rounded-2xl p-6 border border-gray-100 dark:border-darkBorder flex flex-col overflow-y-auto custom-scrollbar"
+          >
+            <div id="summary-empty-state" class="m-auto text-center w-full">
+              <i
+                data-lucide="sparkles"
+                class="w-8 h-8 text-gray-300 dark:text-gray-600 mx-auto mb-3"
+              ></i>
+              <p class="text-gray-500 dark:text-gray-400 font-medium">
+                Lesson summary will appear here after class.
+              </p>
+            </div>
+
+            <div
+              id="summary-loading-state"
+              class="hidden m-auto text-center flex-col items-center w-full"
+            >
+              <div
+                class="w-8 h-8 border-4 border-purple-200 dark:border-purple-900/50 border-t-purple-600 dark:border-t-purple-500 rounded-full animate-spin mx-auto mb-4"
+              ></div>
+              <p class="text-purple-600 dark:text-purple-400 font-bold mb-1">
+                Generating AI Lesson Summary...
+              </p>
+              <p class="text-gray-500 dark:text-gray-400 text-sm">
+                Analyzing classroom transcript... Please wait...
+              </p>
+            </div>
+
+            <div
+              id="summary-result-state"
+              class="hidden w-full h-full text-left flex-col"
+            ></div>
+          </div>
+        </div>
+
+        <div
+          id="learning-notes-card"
+          class="lg:col-span-4 premium-card bg-white dark:bg-darkSurface rounded-3xl p-6 shadow-premium dark:shadow-premium-dark border border-gray-100 dark:border-darkBorder flex flex-col min-h-[250px] teacher-only"
+        >
+          <div class="flex items-center gap-3 mb-6">
+            <div
+              class="p-2.5 bg-orange-50 dark:bg-orange-900/30 text-orange-500 dark:text-orange-400 rounded-xl"
+            >
+              <i data-lucide="bookmark" class="w-5 h-5"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">
+              Learning Notes
+            </h3>
+          </div>
+          <div class="grid grid-cols-3 gap-4 flex-1 content-center">
+            <button
+              id="btn-action-save"
+              disabled
+              class="ripple-btn ripple-dark flex flex-col items-center justify-center gap-2 p-4 bg-gray-50 dark:bg-darkBase hover:bg-gray-100 dark:hover:bg-darkBorder border border-gray-100 dark:border-darkBorder rounded-2xl transition-colors text-gray-700 dark:text-gray-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i
+                data-lucide="save"
+                class="w-5 h-5 text-gray-500 dark:text-gray-400"
+              ></i>
+              Save
+            </button>
+            <button
+              id="btn-action-print"
+              disabled
+              class="ripple-btn ripple-dark flex flex-col items-center justify-center gap-2 p-4 bg-gray-50 dark:bg-darkBase hover:bg-gray-100 dark:hover:bg-darkBorder border border-gray-100 dark:border-darkBorder rounded-2xl transition-colors text-gray-700 dark:text-gray-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i
+                data-lucide="printer"
+                class="w-5 h-5 text-gray-500 dark:text-gray-400"
+              ></i>
+              Print
+            </button>
+            <button
+              id="btn-action-share"
+              disabled
+              class="ripple-btn ripple-dark flex flex-col items-center justify-center gap-2 p-4 bg-gray-50 dark:bg-darkBase hover:bg-gray-100 dark:hover:bg-darkBorder border border-gray-100 dark:border-darkBorder rounded-2xl transition-colors text-gray-700 dark:text-gray-300 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <i
+                data-lucide="share-2"
+                class="w-5 h-5 text-gray-500 dark:text-gray-400"
+              ></i>
+              Share
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <div
+      id="fullscreen-subtitle-overlay"
+      class="fixed inset-0 bg-slate-950/95 backdrop-blur-md z-[100] hidden flex flex-col items-center justify-between p-8 sm:p-12 transition-all duration-300"
+    >
+      <div
+        class="w-full flex justify-between items-center border-b border-gray-800 pb-4"
+      >
+        <div class="flex items-center gap-3">
+          <span class="w-3 h-3 rounded-full bg-red-500 animate-ping"></span>
+          <span class="text-white font-bold text-lg tracking-wide uppercase"
+            >Live Subtitle Fullscreen</span
+          >
+        </div>
+        <button
+          onclick="closeFullscreenSubtitle()"
+          class="text-gray-400 hover:text-white bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition-colors flex items-center gap-2"
+        >
+          <i data-lucide="x" class="w-5 h-5"></i> Exit Fullscreen (ESC)
+        </button>
+      </div>
+      <div class="my-auto max-w-5xl text-center px-4">
+        <p
+          id="fullscreen-subtitle-text"
+          class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight tracking-wide transition-all"
+        >
+          Waiting for Teacher...
+        </p>
+      </div>
+      <div class="text-gray-500 text-xs font-mono">
+        Press ESC to exit fullscreen
+      </div>
+    </div>
+
+    <div
+      id="student-class-ended-modal"
+      class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[95] hidden flex items-center justify-center p-4"
+    >
+      <div
+        class="bg-white dark:bg-darkSurface rounded-3xl max-w-md w-full p-8 text-center shadow-2xl border border-gray-200 dark:border-darkBorder space-y-5"
+      >
+        <div
+          class="w-16 h-16 rounded-full bg-blue-100 dark:bg-blue-900/40 text-primary dark:text-blue-400 flex items-center justify-center mx-auto text-3xl"
+        >
+          🎓
+        </div>
+        <h3 class="text-2xl font-bold text-gray-900 dark:text-white">
+          Class Finished
+        </h3>
+        <div
+          class="bg-bgBase dark:bg-darkBase p-4 rounded-2xl border border-gray-100 dark:border-darkBorder"
+        >
+          <span
+            class="text-xs font-semibold text-gray-500 uppercase tracking-wider block mb-1"
+            >Class Duration</span
+          >
+          <span
+            id="student-end-duration-display"
+            class="text-3xl font-extrabold text-primary dark:text-blue-400"
+            >42 Minutes</span
+          >
+        </div>
+        <p class="text-gray-600 dark:text-gray-300 text-sm leading-relaxed">
+          Thank you for attending today's lesson.<br />Connection Closed.
+        </p>
+        <button
+          onclick="closeStudentClassEndedModal()"
+          class="w-full bg-primary hover:bg-primaryHover text-white py-3 px-6 rounded-xl font-medium text-sm transition-colors shadow-md"
+        >
+          Return to Home
+        </button>
+      </div>
+    </div>
+
+    <script src="js/utils.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/ui.js"></script>
+    <script type="module" src="js/firebase.js"></script>
+    <script src="js/classroom.js"></script>
+    <script src="js/speech.js"></script>
+    <script src="js/gesture.js"></script>
+    <script src="js/summary.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>

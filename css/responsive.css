@@ -1,0 +1,19 @@
+
+
+@media (max-width: 768px) {
+    #gesture-result-overlay {
+        min-width: 180px;
+        padding: 0.75rem;
+    }
+    
+    .recording-dot {
+        width: 8px;
+        height: 8px;
+    }
+}
+
+@media (max-width: 640px) {
+    #transcript-container {
+        min-height: 200px;
+    }
+}

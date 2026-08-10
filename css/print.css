@@ -1,0 +1,23 @@
+
+
+@media print {
+    body * {
+        visibility: hidden;
+    }
+    #summary-result-state, #summary-result-state * {
+        visibility: visible;
+    }
+    #summary-result-state {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        overflow: visible !important;
+    }
+    
+    .dark #summary-result-state * {
+        color: #000 !important;
+    }
+}
